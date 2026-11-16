@@ -1,0 +1,917 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f97316">
+  <title>Star Wars Rebels — Film Cuts &amp; Episode Archive</title>
+  <script type="application/json" id="shelf-meta">
+{
+  "title": "Star Wars Rebels — Film Cuts & Episode Archive",
+  "description": "A chronological Star Wars Rebels watch archive with film cuts, episode links, filters, search, and local progress tracking.",
+  "created": "2026-11-16",
+  "tool": "ChatGPT",
+  "kind": "app",
+  "tags": [
+    "star-wars",
+    "watchlist",
+    "archive",
+    "progress-tracker"
+  ],
+  "storage": "local",
+  "install": true,
+  "notes": "Browse 34 film cuts and individual episodes in viewing order, filter by season or format, search the archive, and track watched items on this device. Google Drive destinations require an internet connection; the archive interface works offline when installed.",
+  "color": "#f97316",
+  "network": []
+}
+</script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07090f;
+      --panel: #0d111a;
+      --panel-2: #161c2b;
+      --panel-3: #21293d;
+      --text: #e5eaf2;
+      --muted: #98a3b6;
+      --line: #293246;
+      --orange: #f97316;
+      --gold: #eab308;
+      --blue: #38bdf8;
+      --green: #34d399;
+      --danger: #ef4444;
+      --shadow: 0 12px 32px rgba(0,0,0,.22);
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        color-scheme: light;
+        --bg: #f4f6fa;
+        --panel: #ffffff;
+        --panel-2: #edf1f7;
+        --panel-3: #e1e7f0;
+        --text: #182132;
+        --muted: #5d687a;
+        --line: #d8dfeb;
+        --shadow: 0 12px 30px rgba(28,42,66,.08);
+      }
+    }
+    * { box-sizing: border-box; }
+    html { min-width: 320px; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: var(--text);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(1px 1px at 20px 30px, rgba(255,255,255,.20), transparent),
+        radial-gradient(1px 1px at 40px 70px, rgba(255,255,255,.12), transparent),
+        radial-gradient(1.5px 1.5px at 90px 40px, rgba(56,189,248,.18), transparent),
+        radial-gradient(1px 1px at 160px 120px, rgba(255,255,255,.12), transparent);
+      background-size: 200px 200px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+    button, input, select { font: inherit; }
+    button, select, input, a { -webkit-tap-highlight-color: transparent; }
+    button { cursor: pointer; }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+    .shell { width: min(1120px, calc(100% - 32px)); margin-inline: auto; }
+    .topbar {
+      position: sticky; top: 0; z-index: 10;
+      background: color-mix(in srgb, var(--bg) 90%, transparent);
+      border-bottom: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+      backdrop-filter: blur(16px);
+    }
+    .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-block: 15px; }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-mark {
+      width: 46px; height: 46px; flex: 0 0 46px; display: grid; place-items: center;
+      border-radius: 14px; color: white;
+      background: linear-gradient(140deg, #f97316, #d97706);
+      box-shadow: 0 8px 24px rgba(249,115,22,.2);
+    }
+    .brand-mark svg { width: 29px; height: 29px; }
+    .brand-copy { min-width: 0; }
+    .brand-title { margin: 0; color: var(--text); font-family: "Arial Narrow", "Segoe UI", sans-serif; font-size: clamp(1.35rem, 3vw, 1.9rem); font-weight: 850; line-height: 1.05; letter-spacing: .045em; text-transform: uppercase; }
+    .brand-title span { color: var(--orange); }
+    .eyebrow { display: inline-block; margin-left: 7px; padding: 3px 7px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: var(--panel-2); font-size: .62rem; font-weight: 750; letter-spacing: .12em; vertical-align: .25em; white-space: nowrap; }
+    .brand-subtitle { margin: 5px 0 0; color: var(--muted); font-size: .78rem; }
+    .progress-panel { display: flex; align-items: center; gap: 12px; width: min(350px, 100%); padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+    .progress-content { min-width: 0; flex: 1; }
+    .progress-line { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px; font-size: .72rem; }
+    .progress-line span:first-child { color: var(--muted); }
+    #progress-text { color: var(--orange); font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .progress-track { height: 8px; overflow: hidden; border-radius: 99px; background: var(--panel-3); }
+    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #f97316, #eab308); transition: width .3s ease; }
+    .icon-button, .action-button, .filter-button, .primary-button, .secondary-button {
+      min-height: 44px; border: 1px solid var(--line); border-radius: 11px; color: var(--text); background: var(--panel-2);
+      transition: background-color .16s ease, border-color .16s ease, transform .16s ease;
+    }
+    .icon-button { display: inline-grid; width: 44px; flex: 0 0 44px; place-items: center; padding: 0; color: var(--muted); }
+    .icon-button:hover { border-color: var(--danger); color: var(--danger); background: color-mix(in srgb, var(--danger) 8%, var(--panel-2)); }
+    .icon-button svg { width: 19px; height: 19px; }
+    main { padding-block: 25px 42px; }
+    .up-next {
+      position: relative; display: flex; justify-content: space-between; align-items: center; gap: 18px;
+      overflow: hidden; margin-bottom: 18px; padding: 18px 20px;
+      border: 1px solid color-mix(in srgb, var(--orange) 40%, var(--line)); border-radius: 18px;
+      background: linear-gradient(110deg, color-mix(in srgb, var(--panel) 96%, var(--orange)), var(--panel-2)); box-shadow: var(--shadow);
+    }
+    .up-next::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 28%; pointer-events: none; background: linear-gradient(270deg, rgba(249,115,22,.1), transparent); }
+    .up-next-copy, .up-next-actions { position: relative; z-index: 1; }
+    .up-next-copy { min-width: 0; }
+    .up-next-kicker { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; color: var(--orange); font-size: .7rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 4px color-mix(in srgb, var(--orange) 18%, transparent); }
+    #up-next-season { padding: 2px 7px; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); background: var(--panel); letter-spacing: 0; }
+    .up-next h2 { margin: 0; color: var(--text); font-size: clamp(1rem, 2.5vw, 1.22rem); overflow-wrap: anywhere; }
+    .up-next-meta { margin: 4px 0 0; color: var(--muted); font-size: .78rem; }
+    .up-next-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+    .primary-button, .secondary-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 14px; text-decoration: none; font-size: .82rem; font-weight: 750; }
+    .primary-button { border-color: transparent; color: white; background: linear-gradient(110deg, #f97316, #d97706); box-shadow: 0 7px 18px rgba(249,115,22,.16); }
+    .primary-button:hover { filter: brightness(1.08); }
+    .secondary-button:hover { background: var(--panel-3); }
+    .primary-button svg, .secondary-button svg { width: 16px; height: 16px; }
+    .filters {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+      margin-bottom: 18px; padding: 14px; border: 1px solid var(--line); border-radius: 17px; background: color-mix(in srgb, var(--panel) 92%, transparent);
+    }
+    .season-filters, .filter-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .filter-button { padding: 8px 12px; color: var(--muted); font-size: .76rem; font-weight: 700; }
+    .filter-button:hover { background: var(--panel-3); color: var(--text); }
+    .filter-button[aria-pressed="true"] { border-color: transparent; color: white; background: var(--orange); }
+    .filter-tools { flex: 1 1 410px; justify-content: flex-end; }
+    .select-wrap { flex: 0 1 190px; }
+    .search-wrap { position: relative; flex: 1 1 220px; min-width: 0; }
+    .search-wrap svg { position: absolute; top: 50%; left: 12px; width: 17px; height: 17px; color: var(--muted); transform: translateY(-50%); pointer-events: none; }
+    .control { width: 100%; min-height: 44px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 11px; color: var(--text); background: var(--panel-2); font-size: .8rem; }
+    .search-wrap .control { padding-left: 38px; }
+    .control::placeholder { color: var(--muted); opacity: .85; }
+    .control:focus-visible { border-color: var(--orange); outline-color: var(--orange); }
+    .results-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 2px 12px; color: var(--muted); font-size: .74rem; }
+    #result-count { font-variant-numeric: tabular-nums; }
+    .cards-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .archive-card { display: flex; min-width: 0; flex-direction: column; justify-content: space-between; gap: 14px; padding: 17px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); box-shadow: 0 7px 18px rgba(0,0,0,.08); transition: border-color .16s ease, opacity .16s ease, transform .16s ease; }
+    .archive-card:hover { border-color: color-mix(in srgb, var(--blue) 45%, var(--line)); transform: translateY(-2px); }
+    .archive-card.is-film { border-color: color-mix(in srgb, var(--gold) 30%, var(--line)); background: linear-gradient(160deg, color-mix(in srgb, var(--panel-2) 75%, var(--gold)), var(--panel)); }
+    .archive-card.is-film:hover { border-color: var(--orange); }
+    .archive-card.is-watched { opacity: .68; }
+    .archive-card.is-watched:hover { opacity: 1; }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+    .badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+    .code-badge, .season-badge, .type-badge { display: inline-flex; align-items: center; min-height: 25px; padding: 3px 8px; border: 1px solid var(--line); border-radius: 7px; font-size: .67rem; font-weight: 800; }
+    .code-badge.film { border-color: color-mix(in srgb, var(--gold) 35%, var(--line)); color: var(--gold); background: color-mix(in srgb, var(--gold) 10%, transparent); }
+    .code-badge.episode { border-color: color-mix(in srgb, var(--blue) 35%, var(--line)); color: var(--blue); background: color-mix(in srgb, var(--blue) 9%, transparent); }
+    .season-badge, .type-badge { color: var(--muted); background: var(--bg); font-weight: 650; }
+    .watched-toggle { display: grid; width: 44px; height: 44px; flex: 0 0 44px; place-items: center; margin: -7px -7px 0 0; border: 1px solid var(--line); border-radius: 11px; color: var(--muted); background: var(--bg); }
+    .watched-toggle:hover { border-color: var(--green); color: var(--green); }
+    .watched-toggle[aria-pressed="true"] { border-color: color-mix(in srgb, var(--green) 55%, var(--line)); color: var(--green); background: color-mix(in srgb, var(--green) 12%, var(--panel)); }
+    .watched-toggle svg { width: 18px; height: 18px; }
+    .card-title { margin: 0 0 7px; color: var(--text); font-size: 1rem; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+    .is-watched .card-title { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+    .coverage { display: flex; align-items: flex-start; gap: 7px; margin: 0; color: var(--muted); font-size: .75rem; }
+    .coverage svg { width: 15px; height: 15px; flex: 0 0 15px; margin-top: 2px; }
+    .card-note { display: inline-block; margin: 10px 0 0; padding: 4px 8px; border: 1px solid color-mix(in srgb, var(--gold) 28%, var(--line)); border-radius: 8px; color: color-mix(in srgb, var(--gold) 80%, var(--text)); background: color-mix(in srgb, var(--gold) 9%, transparent); font-size: .68rem; }
+    .card-actions { display: flex; align-items: center; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .open-drive { display: inline-flex; min-height: 44px; flex: 1; align-items: center; justify-content: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; color: var(--text); background: var(--panel-2); text-decoration: none; font-size: .76rem; font-weight: 800; }
+    .is-film .open-drive { border-color: transparent; color: white; background: linear-gradient(110deg, #f97316, #d97706); }
+    .open-drive:hover { filter: brightness(1.08); }
+    .open-drive svg { width: 15px; height: 15px; }
+    .copy-button { width: 44px; height: 44px; flex: 0 0 44px; }
+    .empty-state { padding: 48px 18px; border: 1px dashed var(--line); border-radius: 16px; text-align: center; background: color-mix(in srgb, var(--panel) 70%, transparent); }
+    .empty-state p { margin: 0; color: var(--muted); }
+    .empty-state button { margin-top: 12px; }
+    footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding-block: 18px 26px; border-top: 1px solid var(--line); color: var(--muted); font-size: .7rem; }
+    footer p { margin: 0; }
+    kbd { padding: 2px 5px; border: 1px solid var(--line); border-radius: 5px; color: var(--text); background: var(--panel-2); font: inherit; }
+    .toast { position: fixed; right: 18px; bottom: 18px; z-index: 30; display: flex; align-items: center; gap: 9px; max-width: min(390px, calc(100% - 36px)); padding: 12px 15px; border: 1px solid var(--line); border-radius: 12px; color: var(--text); background: var(--panel-2); box-shadow: var(--shadow); font-size: .8rem; opacity: 0; pointer-events: none; transform: translateY(16px); transition: opacity .2s ease, transform .2s ease; }
+    .toast.is-visible { opacity: 1; transform: translateY(0); }
+    .toast-dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: var(--green); }
+    dialog { width: min(420px, calc(100% - 28px)); padding: 22px; border: 1px solid var(--line); border-radius: 17px; color: var(--text); background: var(--panel); box-shadow: 0 22px 70px rgba(0,0,0,.45); }
+    dialog::backdrop { background: rgba(0,0,0,.72); backdrop-filter: blur(4px); }
+    dialog h2 { margin: 0 0 8px; font-size: 1.1rem; }
+    dialog p { margin: 0; color: var(--muted); font-size: .85rem; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 22px; }
+    .danger-button { border-color: transparent; color: white; background: #dc2626; }
+    .hidden { display: none !important; }
+    @media (max-width: 900px) { .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .topbar-inner { align-items: stretch; flex-direction: column; gap: 12px; } .progress-panel { width: 100%; } }
+    @media (max-width: 620px) {
+      .shell { width: min(100% - 24px, 540px); }
+      main { padding-top: 17px; }
+      .brand-title { font-size: 1.45rem; }
+      .eyebrow { margin-left: 0; margin-top: 5px; }
+      .brand-title-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+      .up-next { align-items: stretch; flex-direction: column; padding: 15px; }
+      .up-next-actions { display: grid; grid-template-columns: 1fr 1fr; }
+      .filters { align-items: stretch; }
+      .season-filters { width: 100%; }
+      .filter-button { flex: 1 1 auto; }
+      .filter-tools { flex-basis: 100%; display: grid; grid-template-columns: 1fr; }
+      .select-wrap { flex-basis: auto; }
+      .cards-grid { grid-template-columns: 1fr; }
+      footer { flex-direction: column; }
+    }
+    @media (max-width: 360px) {
+      .brand-mark { width: 40px; height: 40px; flex-basis: 40px; }
+      .brand { gap: 9px; }
+      .brand-title { font-size: 1.28rem; }
+      .up-next-actions { grid-template-columns: 1fr; }
+      .progress-panel { padding: 9px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 9.5 7.5C7 6.5 5 4.5 4.5 2 3 5.5 4 10 7.5 12.5 5.5 12.5 3.5 11.5 2.5 10 2.5 14.5 6 18.5 10.5 19.5L12 22l1.5-2.5c4.5-1 8-5 8-9.5-1 1.5-3 2.5-5 2.5C20 10 21 5.5 19.5 2 19 4.5 17 6.5 14.5 7.5L12 2Zm0 6.5 1.5 3.5-1.5 3.5-1.5-3.5L12 8.5Z"/></svg>
+        </div>
+        <div class="brand-copy">
+          <div class="brand-title-line"><h1 class="brand-title">Star Wars <span>Rebels</span></h1><span class="eyebrow">FILM CUT ORDER</span></div>
+          <p class="brand-subtitle">Personal Holocron Archive · Local Bookmark Edition</p>
+        </div>
+      </div>
+      <div class="progress-panel" aria-label="Archive progress">
+        <div class="progress-content">
+          <div class="progress-line"><span>Archive Progress</span><strong id="progress-text">0 / 34 (0%)</strong></div>
+          <div class="progress-track" id="progress-track" role="progressbar" aria-label="Watched entries" aria-valuemin="0" aria-valuemax="34" aria-valuenow="0"><div class="progress-fill" id="progress-bar"></div></div>
+        </div>
+        <button class="icon-button" id="open-reset" type="button" aria-label="Reset watch history" title="Reset watch history">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v5h5M20 20v-5h-5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 3M4 15l2 3a7 7 0 0 0 12.4-3"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="up-next hidden" id="up-next-banner" aria-labelledby="up-next-title">
+      <div class="up-next-copy">
+        <div class="up-next-kicker"><span class="pulse-dot" aria-hidden="true"></span> Up Next in Chronological Order <span id="up-next-season"></span></div>
+        <h2 id="up-next-title"></h2>
+        <p class="up-next-meta" id="up-next-meta"></p>
+      </div>
+      <div class="up-next-actions">
+        <button class="secondary-button" id="up-next-mark" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> Mark Watched
+        </button>
+        <a class="primary-button" id="up-next-watch" href="#" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6.3 2.84A1.5 1.5 0 0 0 4 4.11v11.78a1.5 1.5 0 0 0 2.3 1.27l9.34-5.89a1.5 1.5 0 0 0 0-2.54L6.3 2.84Z"/></svg> Watch on Drive
+        </a>
+      </div>
+    </section>
+
+    <section class="filters" aria-label="Archive filters">
+      <div class="season-filters" id="season-filters" role="group" aria-label="Filter by season">
+        <button class="filter-button" type="button" data-season="all" aria-pressed="true">All (34)</button>
+        <button class="filter-button" type="button" data-season="1" aria-pressed="false">Season 1 (6)</button>
+        <button class="filter-button" type="button" data-season="2" aria-pressed="false">Season 2 (13)</button>
+        <button class="filter-button" type="button" data-season="3" aria-pressed="false">Season 3 (11)</button>
+        <button class="filter-button" type="button" data-season="4" aria-pressed="false">Season 4 (4)</button>
+      </div>
+      <div class="filter-tools">
+        <div class="select-wrap">
+          <label class="hidden" for="type-filter">Filter archive format</label>
+          <select class="control" id="type-filter">
+            <option value="all">All Formats</option>
+            <option value="film">Film Cuts Only (13)</option>
+            <option value="episode">Individual Episodes (21)</option>
+            <option value="unwatched">Unwatched Only</option>
+            <option value="watched">Watched Only</option>
+          </select>
+        </div>
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+          <label class="hidden" for="search-input">Search titles and episodes</label>
+          <input class="control" id="search-input" type="search" placeholder="Search title or episode…" autocomplete="off">
+        </div>
+      </div>
+    </section>
+
+    <div class="results-line"><span id="result-count" aria-live="polite">Showing 34 entries</span><span>Chronological watch order</span></div>
+    <section class="cards-grid" id="cards-grid" aria-label="Film cuts and episodes"></section>
+    <section class="empty-state hidden" id="empty-state">
+      <p>No matching Film Cuts or Episodes found in the archive.</p>
+      <button class="secondary-button" id="clear-filters" type="button">Clear Filters</button>
+    </section>
+  </main>
+
+  <footer class="shell">
+    <p>Tip: Press <kbd>Ctrl</kbd> + <kbd>D</kbd> (or <kbd>⌘</kbd> + <kbd>D</kbd>) to bookmark this page.</p>
+    <p id="storage-status">Progress saved on this device.</p>
+  </footer>
+
+  <dialog id="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-description">
+    <h2 id="reset-title">Reset Watch Progress?</h2>
+    <p id="reset-description">This clears all watched checkmarks across all 34 entries. Your Google Drive links will remain intact.</p>
+    <div class="dialog-actions">
+      <button class="secondary-button" id="cancel-reset" type="button">Cancel</button>
+      <button class="secondary-button danger-button" id="confirm-reset" type="button">Reset All</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"><span class="toast-dot" aria-hidden="true"></span><span id="toast-message">Progress updated</span></div>
+
+  <script type="application/json" id="archive-data">
+[
+  {
+    "id": "fc-1.0",
+    "code": "Film Cut 1.0",
+    "title": "A Spark of Rebellion v2",
+    "episodes": "S1 shorts, S1 01–05",
+    "note": "v2.0 fixes an error in the crawl",
+    "season": 1,
+    "type": "film",
+    "url": "https://drive.google.com/file/d/1vrjAM1hViKGZ26CU_tKGPWamfHePnAGr/view?usp=sharing"
+  },
+  {
+    "id": "ep-1.1",
+    "code": "1.1",
+    "title": "Breaking Ranks",
+    "episodes": "S1E06",
+    "note": "",
+    "season": 1,
+    "type": "episode",
+    "url": "https://drive.google.com/file/d/10k0NjEy--N97vK1k5hR6ne9USoLSsWZa/view?usp=sharing"
+  },
+  {
+    "id": "ep-1.2",
+    "code": "1.2",
+    "title": "Out of Darkness",
+    "episodes": "S1E07",
+    "note": "",
+    "season": 1,
+    "type": "episode",
+    "url": "https://drive.google.com/file/d/1JQTk-JMAUaiKhShZrvQthMz6wC5J4rPd/view?usp=sharing"
+  },
+  {
+    "id": "fc-2.0",
+    "code": "Film Cut 2.0",
+    "title": "The Path of the Jedi",
+    "episodes": "S1 08–10",
+    "note": "",
+    "season": 1,
+    "type": "film",
+    "url": "https://drive.google.com/file/d/1YTbvbzclgFPBfPbf3SmMakWjyPomNcAq/view?usp=sharing"
+  },
+  {
+    "id": "ep-2.1",
+    "code": "2.1",
+    "title": "Idiot’s Array",
+    "episodes": "S1E11",
+    "note": "",
+    "season": 1,
+    "type": "episode",
+    "url": "https://drive.google.com/file/d/1Wkd6J4dSi3JOxLeGgGGHaEmzguMZ6E_G/view?usp=sharing"
+  },
+  {
+    "id": "fc-3.0",
+    "code": "Film Cut 3.0",
+    "title": "Fire Across the Galaxy",
+    "episodes": "S1 E12–15",
+    "note": "Season 1 Finale Arc",
+    "season": 1,
+    "type": "film",
+    "url": "https://drive.google.com/file/d/1zR157mpvcrVPvEezGNtj0VzTA4gvwz35/view?usp=sharing"
+  },
+  {
+    "id": "fc-4.0",
+    "code": "Film Cut 4.0",
+    "title": "Relics of the Old Republic",
+    "episodes": "S2 01–05 + 10",
+    "note": "",
+    "season": 2,
+    "type": "film",
+    "url": "https://drive.google.com/file/d/1_YgTbydh1nfkwNi0JEXqIupGcwSaPi_s/view?usp=sharing"
+  },
+  {
+    "id": "ep-4.01",
+    "code": "4.01",
+    "title": "Brothers of the Broken Horn",
+    "episodes": "S2E06",
+    "note": "",
+    "season": 2,
+    "type": "episode",
+    "url": "https://drive.google.com/file/d/1ahXU5NCG5db5F_0bmVCFG9P8AF4uaPSO/view?usp=sharing"
+  },
+  {
+    "id": "ep-4.02",
+    "code": "4.02",
+    "title": "Wings of the Master",
+    "episodes": "S2E07",
+    "note": "",
+    "season": 2,
+    "type": "episode",
+    "url": "https://drive.google.com/file/d/139Aq-FLHwpsxEGEkF37w0ylmi_dnXffD/view?usp=sharing"
+  },
+  {
+    "id": "ep-4.03",
+    "code": "4.03",
+    "title": "Blood Sisters",
+    "episodes": "S2E08",
+    "note": "",
+    "season": 2,
+    "type": "episode",
+    "url": "https://drive.google.com/file/d/16TkGWjkjWUfHJUTLGewhJLkJ39V4_NoR/view?usp=sharing"
+  },
+  {
+    "id": "ep-4.04",
+    "code": "4.04",
+    "title": "Stealth Strike",
+    "episodes": "S2E09",
+    "note": "",
+    "season": 2,
+    "type": "episode",
+    "url": "https://drive.google.com/file/d/17RlP9isd3Ceaj6oRXtHn-BASlDb-QXQr/view?usp=sharing"
+  },
+  {
+    "id": "ep-4.05",
+    "code": "4.05",
+    "title": "Legacy",
+    "episodes": "S2E11",
+    "note": "",
+    "season": 2,
+    "type": "episode",
+    "url": "https://drive.google.com/file/d/1ShCkzRjneKQJD_c-AzdQSD4hHsDK3ZmA/view?usp=sharing"
+  },
+  {
+    "id": "ep-4.06",
+    "code": "4.06",
+    "title": "A Princess on Lothal",
+    "episodes": "S2E12",
+    "note": "",
+    "season": 2,
+    "type": "episode",
+    "url": "https://drive.google.com/file/d/1lDGlDCQe6gBo64fuWcu-de6R91WwmJDe/view?usp=sharing"
+  },
+  {
+    "id": "ep-4.07",
+    "code": "4.07",
+    "title": "The Protector of Concord Dawn",
+    "episodes": "S2E13",
+    "note": "",
+    "season": 2,
+    "type": "episode",
+    "url": "https://drive.google.com/file/d/1SNG88lgWNN7xuenmFgnGPNmIZdI3S_Ni/view?usp=sharing"
+  },
+  {
+    "id": "ep-4.08",
+    "code": "4.08",
+    "title": "Legends of the Lasat",
+    "episodes": "S2E14",
+    "note": "",
+    "season": 2,
+    "type": "episode",
+    "url": "https://drive.google.com/file/d/126ligqaIlUHR_FRwPZlTS2AruEbz3VkZ/view?usp=sharing"
+  },
+  {
+    "id": "ep-4.09",
+    "code": "4.09",
+    "title": "The Call",
+    "episodes": "S2E15",
+    "note": "",
+    "season": 2,
+    "type": "episode",
+    "url": "https://drive.google.com/file/d/1vQDj026a6Rsb-TH0SysMfSncMRPrznTw/view?usp=sharing"
+  },
+  {
+    "id": "ep-4.10",
+    "code": "4.10",
+    "title": "Homecoming",
+    "episodes": "S2E16",
+    "note": "",
+    "season": 2,
+    "type": "episode",
+    "url": "https://drive.google.com/file/d/1xKFQ8idCBHlVLpTc_5hJS8UC3rohnFIR/view?usp=sharing"
+  },
+  {
+    "id": "ep-4.11",
+    "code": "4.11",
+    "title": "The Honorable Ones",
+    "episodes": "S2E17",
+    "note": "",
+    "season": 2,
+    "type": "episode",
+    "url": "https://drive.google.com/file/d/1O_BANAli8Y4-yhwKPJuvcsR1sewtFuB2/view?usp=sharing"
+  },
+  {
+    "id": "fc-5.0",
+    "code": "Film Cut 5.0",
+    "title": "Twilight of the Apprentice",
+    "episodes": "S2 E18–22",
+    "note": "Season 2 Finale Arc",
+    "season": 2,
+    "type": "film",
+    "url": "https://drive.google.com/file/d/1Fnw8fdyxZXlbi7o4QPQ6VnBMFKl04P90/view?usp=sharing"
+  },
+  {
+    "id": "fc-6.0",
+    "code": "Film Cut 6.0",
+    "title": "Powerful Light, Powerful Darkness",
+    "episodes": "S3 01–03, 05, 11, 20",
+    "note": "",
+    "season": 3,
+    "type": "film",
+    "url": "https://drive.google.com/file/d/1wTm-RS139uwK0LRYQP0vSSOF0mq6byrp/view?usp=sharing"
+  },
+  {
+    "id": "ep-6.1",
+    "code": "6.1",
+    "title": "The Antilles Extraction",
+    "episodes": "S3E04",
+    "note": "",
+    "season": 3,
+    "type": "episode",
+    "url": "https://drive.google.com/file/d/1U53IFfXGD-tRvX5Kv0eGmducv-F-mKTY/view?usp=sharing"
+  },
+  {
+    "id": "ep-6.2",
+    "code": "6.2",
+    "title": "The Last Battle",
+    "episodes": "S3E06",
+    "note": "",
+    "season": 3,
+    "type": "episode",
+    "url": "https://drive.google.com/file/d/1ltqYxVGt_UITvKPqY19V9KswwMk51Ur3/view?usp=sharing"
+  },
+  {
+    "id": "ep-6.3",
+    "code": "6.3",
+    "title": "Iron Squadron",
+    "episodes": "S3E08",
+    "note": "",
+    "season": 3,
+    "type": "episode",
+    "url": "https://drive.google.com/file/d/1OBUb-A7LOt4g6EHlOH0md8-eB4LU7Hvj/view?usp=sharing"
+  },
+  {
+    "id": "ep-6.4",
+    "code": "6.4",
+    "title": "The Wynkahthu Job",
+    "episodes": "S3E09",
+    "note": "",
+    "season": 3,
+    "type": "episode",
+    "url": "https://drive.google.com/file/d/1kfNPq6zJGvrYG0WNE59vd0fZEK57--k7/view?usp=sharing"
+  },
+  {
+    "id": "ep-6.5",
+    "code": "6.5",
+    "title": "An Inside Man",
+    "episodes": "S3E10",
+    "note": "",
+    "season": 3,
+    "type": "episode",
+    "url": "https://drive.google.com/file/d/1ykvQ3sIy9PRHJSVm-_7pEVHEoGmxOwm6/view?usp=sharing"
+  },
+  {
+    "id": "fc-7.0",
+    "code": "Film Cut 7.0",
+    "title": "Ghosts of Geonosis",
+    "episodes": "S3 E12–13",
+    "note": "",
+    "season": 3,
+    "type": "film",
+    "url": "https://drive.google.com/file/d/1j8X_vw53QU5qALgcv-8NMUdFTChnFNSW/view?usp=sharing"
+  },
+  {
+    "id": "ep-7.1",
+    "code": "7.1",
+    "title": "Warhead",
+    "episodes": "S3E14",
+    "note": "",
+    "season": 3,
+    "type": "episode",
+    "url": "https://drive.google.com/file/d/1a_h7HmgyUJVQcmAZ4UVieWliTRSsZHnE/view?usp=sharing"
+  },
+  {
+    "id": "fc-8.0",
+    "code": "Film Cut 8.0",
+    "title": "The Legacy of Mandalore",
+    "episodes": "S3 E07, E15–16",
+    "note": "",
+    "season": 3,
+    "type": "film",
+    "url": "https://drive.google.com/file/d/1ExfKvbTWk2by1SJY8j_bN7VmTZoplQR2/view?usp=sharing"
+  },
+  {
+    "id": "ep-8.1",
+    "code": "8.1",
+    "title": "Double Agent Droid",
+    "episodes": "S3E19",
+    "note": "",
+    "season": 3,
+    "type": "episode",
+    "url": "https://drive.google.com/file/d/1dJQi1SqFoC-Al4NEQQll7KoHxjyIvRTp/view?usp=sharing"
+  },
+  {
+    "id": "fc-9.0",
+    "code": "Film Cut 9.0",
+    "title": "The Fires of Rebellion",
+    "episodes": "S3 E17–18, 21–22",
+    "note": "Season 3 Finale Arc",
+    "season": 3,
+    "type": "film",
+    "url": "https://drive.google.com/file/d/1CR_10mVvkH_8IJ1mTHw7bPqnOfX5tLt_/view?usp=sharing"
+  },
+  {
+    "id": "fc-10.0",
+    "code": "Film Cut 10.0",
+    "title": "Heroes of Mandalore",
+    "episodes": "S4 01–02",
+    "note": "",
+    "season": 4,
+    "type": "film",
+    "url": "https://drive.google.com/file/d/1TvtPnfNIDy2VyrwlhL3YmjXfn1JGF-UT/view?usp=sharing"
+  },
+  {
+    "id": "fc-11.0",
+    "code": "Film Cut 11.0",
+    "title": "In the Name of the Rebellion",
+    "episodes": "S4 03–04",
+    "note": "",
+    "season": 4,
+    "type": "film",
+    "url": "https://drive.google.com/file/d/1S99Oj59sY53kdoYoPaI1Pd8AI9VLpvF5/view?usp=sharing"
+  },
+  {
+    "id": "fc-12.0",
+    "code": "Film Cut 12.0",
+    "title": "The Spirit of Lothal",
+    "episodes": "S4 05–08",
+    "note": "",
+    "season": 4,
+    "type": "film",
+    "url": "https://drive.google.com/file/d/1w1ZwbdydCNdaSkAmz_fjPqSu_8bCk31X/view?usp=sharing"
+  },
+  {
+    "id": "fc-13.0",
+    "code": "Film Cut 13.0",
+    "title": "The Liberation of Lothal v2",
+    "episodes": "S4 09–15",
+    "note": "Series Finale Arc",
+    "season": 4,
+    "type": "film",
+    "url": "https://drive.google.com/file/d/1uebRStY0cnxdkdCouUZ4nSjqZTQMutQh/view?usp=sharing"
+  }
+]
+  </script>
+  <script>
+    'use strict';
+    const REBELS_ARCHIVE = JSON.parse(document.getElementById('archive-data').textContent);
+    const STORAGE_KEY = 'star-wars-rebels-film-cuts-dashboard:watched';
+    const validIds = new Set(REBELS_ARCHIVE.map(item => item.id));
+    let watchedIds = new Set();
+    let activeSeason = 'all';
+    let activeType = 'all';
+    let searchQuery = '';
+    let toastTimer = null;
+
+    const $ = (id) => document.getElementById(id);
+    const icon = (path, viewBox = '0 0 24 24') => {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', viewBox);
+      svg.setAttribute('fill', 'none');
+      svg.setAttribute('stroke', 'currentColor');
+      svg.setAttribute('stroke-width', '2');
+      svg.setAttribute('stroke-linecap', 'round');
+      svg.setAttribute('stroke-linejoin', 'round');
+      svg.setAttribute('aria-hidden', 'true');
+      const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      p.setAttribute('d', path);
+      svg.appendChild(p);
+      return svg;
+    };
+
+    function showToast(message) {
+      $('toast-message').textContent = message;
+      $('toast').classList.add('is-visible');
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => $('toast').classList.remove('is-visible'), 2400);
+    }
+
+    function loadProgress() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return;
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) watchedIds = new Set(parsed.filter(id => validIds.has(id)));
+      } catch (error) {
+        $('storage-status').textContent = 'Progress storage is unavailable; changes will last for this session.';
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...watchedIds]));
+        $('storage-status').textContent = 'Progress saved on this device.';
+      } catch (error) {
+        $('storage-status').textContent = 'Progress storage is unavailable; changes will last for this session.';
+      }
+    }
+
+    function toggleWatched(id) {
+      if (watchedIds.has(id)) {
+        watchedIds.delete(id);
+        showToast('Marked as unwatched');
+      } else {
+        watchedIds.add(id);
+        showToast('Marked as watched');
+      }
+      saveProgress();
+      renderAll();
+    }
+
+    async function copyLink(url) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(url);
+        } else {
+          const field = document.createElement('textarea');
+          field.value = url;
+          field.setAttribute('readonly', '');
+          field.style.position = 'fixed';
+          field.style.opacity = '0';
+          document.body.appendChild(field);
+          field.select();
+          const copied = document.execCommand('copy');
+          field.remove();
+          if (!copied) throw new Error('Clipboard copy failed');
+        }
+        showToast('Google Drive link copied');
+      } catch (error) {
+        showToast('Could not copy link in this browser');
+      }
+    }
+
+    function updateDashboardHeader() {
+      const total = REBELS_ARCHIVE.length;
+      const completed = watchedIds.size;
+      const percent = Math.round((completed / total) * 100);
+      $('progress-text').textContent = `${completed} / ${total} (${percent}%)`;
+      $('progress-bar').style.width = `${percent}%`;
+      $('progress-track').setAttribute('aria-valuenow', String(completed));
+
+      const nextItem = REBELS_ARCHIVE.find(item => !watchedIds.has(item.id));
+      const banner = $('up-next-banner');
+      if (!nextItem) {
+        banner.classList.add('hidden');
+        return;
+      }
+      banner.classList.remove('hidden');
+      $('up-next-season').textContent = `Season ${nextItem.season}`;
+      $('up-next-title').textContent = `${nextItem.code} — ${nextItem.title}`;
+      $('up-next-meta').textContent = `Covers: ${nextItem.episodes}${nextItem.note ? ` · ${nextItem.note}` : ''}`;
+      $('up-next-watch').href = nextItem.url;
+      $('up-next-mark').onclick = () => toggleWatched(nextItem.id);
+    }
+
+    function getFilteredItems() {
+      const query = searchQuery.toLocaleLowerCase().trim();
+      return REBELS_ARCHIVE.filter(item => {
+        const seasonMatch = activeSeason === 'all' || item.season === Number(activeSeason);
+        let typeMatch = true;
+        if (activeType === 'film') typeMatch = item.type === 'film';
+        else if (activeType === 'episode') typeMatch = item.type === 'episode';
+        else if (activeType === 'watched') typeMatch = watchedIds.has(item.id);
+        else if (activeType === 'unwatched') typeMatch = !watchedIds.has(item.id);
+        const searchMatch = !query || [item.title, item.code, item.episodes, item.note].some(value => value.toLocaleLowerCase().includes(query));
+        return seasonMatch && typeMatch && searchMatch;
+      });
+    }
+
+    function makeCard(item) {
+      const isWatched = watchedIds.has(item.id);
+      const isFilm = item.type === 'film';
+      const card = document.createElement('article');
+      card.className = `archive-card${isFilm ? ' is-film' : ''}${isWatched ? ' is-watched' : ''}`;
+
+      const body = document.createElement('div');
+      const top = document.createElement('div');
+      top.className = 'card-top';
+      const badges = document.createElement('div');
+      badges.className = 'badges';
+      const code = document.createElement('span');
+      code.className = `code-badge ${isFilm ? 'film' : 'episode'}`;
+      code.textContent = item.code;
+      const season = document.createElement('span');
+      season.className = 'season-badge';
+      season.textContent = `Season ${item.season}`;
+      badges.append(code, season);
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'watched-toggle';
+      toggle.setAttribute('aria-pressed', String(isWatched));
+      toggle.setAttribute('aria-label', `${isWatched ? 'Mark as unwatched' : 'Mark as watched'}: ${item.title}`);
+      toggle.title = isWatched ? 'Mark as unwatched' : 'Mark as watched';
+      toggle.appendChild(icon('m5 12 4 4L19 6'));
+      toggle.addEventListener('click', () => toggleWatched(item.id));
+      top.append(badges, toggle);
+
+      const title = document.createElement('h2');
+      title.className = 'card-title';
+      title.textContent = item.title;
+      const coverage = document.createElement('p');
+      coverage.className = 'coverage';
+      coverage.appendChild(icon('M4 6h16M4 12h16M4 18h16M8 3v18M16 3v18'));
+      const coverageText = document.createElement('span');
+      coverageText.textContent = item.episodes;
+      coverage.appendChild(coverageText);
+      body.append(top, title, coverage);
+      if (item.note) {
+        const note = document.createElement('p');
+        note.className = 'card-note';
+        note.textContent = item.note;
+        body.appendChild(note);
+      }
+
+      const actions = document.createElement('div');
+      actions.className = 'card-actions';
+      const open = document.createElement('a');
+      open.className = 'open-drive';
+      open.href = item.url;
+      open.target = '_blank';
+      open.rel = 'noopener noreferrer';
+      open.appendChild(icon('M5 12h14m-7-7 7 7-7 7'));
+      const openText = document.createElement('span');
+      openText.textContent = 'Open Drive';
+      open.appendChild(openText);
+      const copy = document.createElement('button');
+      copy.type = 'button';
+      copy.className = 'icon-button copy-button';
+      copy.title = 'Copy Google Drive URL';
+      copy.setAttribute('aria-label', `Copy Google Drive link for ${item.title}`);
+      copy.appendChild(icon('M8 16H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2m-6 12h8a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2Z'));
+      copy.addEventListener('click', () => copyLink(item.url));
+      actions.append(open, copy);
+      card.append(body, actions);
+      return card;
+    }
+
+    function renderCards() {
+      const grid = $('cards-grid');
+      const empty = $('empty-state');
+      const filtered = getFilteredItems();
+      grid.replaceChildren(...filtered.map(makeCard));
+      empty.classList.toggle('hidden', filtered.length !== 0);
+      $('result-count').textContent = `Showing ${filtered.length} of ${REBELS_ARCHIVE.length} entries`;
+    }
+
+    function renderAll() {
+      updateDashboardHeader();
+      renderCards();
+    }
+
+    function setSeasonFilter(season) {
+      activeSeason = season;
+      document.querySelectorAll('.filter-button').forEach(button => {
+        button.setAttribute('aria-pressed', String(button.dataset.season === season));
+      });
+      renderCards();
+    }
+
+    function resetFilters() {
+      activeSeason = 'all';
+      activeType = 'all';
+      searchQuery = '';
+      $('type-filter').value = 'all';
+      $('search-input').value = '';
+      setSeasonFilter('all');
+    }
+
+    $('season-filters').addEventListener('click', event => {
+      const button = event.target.closest('button[data-season]');
+      if (button) setSeasonFilter(button.dataset.season);
+    });
+    $('type-filter').addEventListener('change', event => {
+      activeType = event.target.value;
+      renderCards();
+    });
+    $('search-input').addEventListener('input', event => {
+      searchQuery = event.target.value;
+      renderCards();
+    });
+    $('clear-filters').addEventListener('click', resetFilters);
+
+    const resetDialog = $('reset-dialog');
+    $('open-reset').addEventListener('click', () => resetDialog.showModal());
+    $('cancel-reset').addEventListener('click', () => resetDialog.close());
+    $('confirm-reset').addEventListener('click', () => {
+      watchedIds.clear();
+      saveProgress();
+      resetDialog.close();
+      renderAll();
+      showToast('All watch progress cleared');
+      $('open-reset').focus();
+    });
+
+    loadProgress();
+    renderAll();
+  </script>
+</body>
+</html>
